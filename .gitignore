@@ -1,0 +1,8 @@
+bin/
+obj/
+dist/
+.vs/
+sandbox/
+*.png
+tests.txt
+failure.txt
