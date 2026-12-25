@@ -108,13 +108,28 @@ partial class Box
         else
         {
             if (id == -6) Head("设置");
+            var nickname = T(cfg.DisplayName ?? "");
+            nickname.MaxLength = 16;
+            nickname.Name = "DisplayName";
+            if (id == -6)
+            {
+                var preview = L(Greeting(nickname.Text), 20, Blue, true);
+                nickname.TextChanged += (_, _) => preview.Text = Greeting(nickname.Text);
+                Add(PanelOf(V(
+                    Split(L("首页称呼", 16, Ink, true), Flat("恢复默认", () => { nickname.Clear(); nickname.Focus(); })),
+                    nickname.Gap(0, 8, 0, 6),
+                    Note("最多 16 个字符，留空显示通用问候。称呼只保存在本机。"),
+                    PanelOf(V(L("首页预览", 12, Muted), preview.Gap(0, 5)), 14, Pale, 10).Gap(0, 12)
+                )));
+            }
             var hot = C(Hotkeys); hot.SelectedIndex = cfg.Key;
             var keep = Check("保留最近使用、操作记录和撤销信息", cfg.History);
             Add(PanelOf(V(Field("全局搜索快捷键", hot), Note("运行期间从任何应用唤起主窗口搜索。窗口内使用 Ctrl + K。").Gap(0, 8), keep.Gap(0, 16), Note("关闭此选项将清空上述记录。配置仅保存在本机。"), H(Btn("保存设置", () =>
             {
+                if (id == -6) cfg.DisplayName = nickname.Text.Trim();
                 cfg.Key = hot.SelectedIndex; cfg.History = keep.IsChecked == true; if (!cfg.History) { cfg.Recent.Clear(); cfg.Log.Clear(); cfg.Undo.Clear(); }
                 Persist(); Tell("设置已保存"); if (!test) Register();
-            }, true).Gap(0, 18)))), Note("FengBox  1.0.0     ·     云雾蓝浅色     ·     本地离线处理"));
+            }, true).Gap(0, 18)))), Note("FengBox  1.0.1     ·     云雾蓝浅色     ·     本地离线处理"));
         }
     }
     bool Confirm(string msg) => MessageBox.Show(this, msg, "FengBox", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;

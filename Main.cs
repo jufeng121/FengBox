@@ -8,6 +8,7 @@ class Settings
     public Dictionary<string, Recipe> Recipes { get; set; } = new();
     public int Key { get; set; } = 1;
     public bool Watch { get; set; }
+    public string DisplayName { get; set; } = "";
     public bool History { get; set; } = true;
 }
 partial class Box : Window
@@ -115,9 +116,10 @@ partial class Box : Window
         }
         return grid.Children.Count == 0 ? Note("暂无记录。打开工具后，点标题旁的星标即可收藏。") : grid.Gap(0, 0, -12);
     }
+    static string Greeting(string name) => string.IsNullOrWhiteSpace(name) ? "欢迎使用 FengBox" : "你好，" + name.Trim();
     void Home()
     {
-        Head("你好，Feng", Flat(H(I(0xe721, 15, Blue), L("  全局搜索", 13, Blue)), () => Go(35)));
+        Head(Greeting(cfg.DisplayName), Flat(H(I(0xe721, 15, Blue), L("  全局搜索", 13, Blue)), () => Go(35)));
         search = T(); search.Height = 48; search.Padding = new(42, 9, 75, 9); search.FontSize = 16;
         var hint = L("搜索工具、拼音首字母或关键词", 15, Muted).Gap(46); var bar = new Grid(); bar.Children.Add(search);
         var dec = Split(H(I(0xe721).Gap(15)), L("Ctrl K", 13, Muted, true).Gap(0, 0, 18)); dec.IsHitTestVisible = hint.IsHitTestVisible = false; bar.Children.Add(hint); bar.Children.Add(dec);

@@ -10,7 +10,7 @@ Copy-Item README.md $dest -Force
 Compress-Archive -LiteralPath $dest -DestinationPath "$Output\FengBox-Portable.zip" -Force
 $xml=@"
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-<Package Name="FengBox" Manufacturer="Feng" Version="1.0.0" UpgradeCode="CD32AB3D-CA21-4238-A8AA-DC29517ABD36" Scope="perUser">
+<Package Name="FengBox" Manufacturer="Feng" Version="1.0.1" UpgradeCode="CD32AB3D-CA21-4238-A8AA-DC29517ABD36" Scope="perUser">
 <MajorUpgrade DowngradeErrorMessage="Please uninstall the newer version of FengBox first."/>
 <MediaTemplate EmbedCab="yes"/>
 <StandardDirectory Id="LocalAppDataFolder"><Directory Id="ProgramsDir" Name="Programs"><Directory Id="INSTALLFOLDER" Name="FengBox"><Directory Id="NOTICES" Name="notices"/></Directory></Directory></StandardDirectory>

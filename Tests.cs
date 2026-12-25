@@ -9,6 +9,16 @@ partial class Box
             File.WriteAllText("tests.txt", "");
             void Snap(string s) { root.UpdateLayout(); File.WriteAllBytes(s + ".png", Png(Render(root, (int)root.ActualWidth, (int)root.ActualHeight))); }
             await Task.Delay(240); Snap("start");
+            Ok(Find<TextBlock>(root).Any(t => t.Text == "欢迎使用 FengBox"), "default greeting");
+            Go(-6); root.UpdateLayout();
+            Find<TextBox>(root).First(t => t.Name == "DisplayName").Text = "  小枫  ";
+            Snap("settings");
+            Click("保存设置");
+            cfg = JsonSerializer.Deserialize<Settings>(File.ReadAllText(Config));
+            Go(-1); root.UpdateLayout();
+            Ok(Find<TextBlock>(root).Any(t => t.Text == "你好，小枫"), "saved greeting");
+            Go(-6); Click("恢复默认"); Click("保存设置");
+            Ok(JsonSerializer.Deserialize<Settings>(File.ReadAllText(Config)).DisplayName == "", "reset greeting");
             var icon = Art(true); icon.Width = icon.Height = 128; var data = Png(Render(icon, 128, 128));
             using (var w = new BinaryWriter(File.Create("box.ico"))) { w.Write(new byte[] { 0, 0, 1, 0, 1, 0, 128, 128, 0, 0, 1, 0, 32, 0 }); w.Write(data.Length); w.Write(22); w.Write(data); }
             Ok(Names.Length == 36 && Aliases.Length == 36, "catalog");
