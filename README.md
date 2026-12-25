@@ -1,4 +1,4 @@
-# FengBox 枫工具箱 1.0.1
+# FengBox 枫工具箱 1.1.0
 
 适用 Windows x64 和 .NET 8 Desktop Runtime x64。启动便携目录中的 FengBox.exe，或运行安装包后从开始菜单启动。便携版请保留目录内的 DLL。两种版本都将设置保存在 %LOCALAPPDATA%\FengBox，卸载或删除程序不会清除设置。软件未签名。
 
@@ -24,3 +24,18 @@
 
 使用 Windows x64、.NET 8 SDK，在项目目录运行 dotnet restore 和 dotnet build -c Release。使用 --test 参数运行自动测试时请从隔离的可写工作目录启动，测试会在当前目录生成界面截图、图标、日志及 sandbox 子目录。打包使用 PowerShell 7 和 WiX 4，执行 package.ps1。第三方组件为 Magick.NET、DiffPlex、ZXing.Net（Apache 2.0），ImageMagick、PDFsharp 和 Microsoft 运行库组件。许可文件见 notices。
 
+## 1.1 音视频中心
+
+- Full 完整版内置 FFmpeg 和 ffprobe，无需额外安装编解码软件即可导出。Lite 轻量版保留 36 个原有功能，可通过同目录放置这两个组件启用音视频处理。两个版本共用设置，建议分别解压至新目录，避免旧版组件混入。
+- 15 项视频工具包括提取音频、格式转换、压缩、剪切、合并、视频转 GIF、GIF 转 MP4、移除音轨、替换音轨、截图、旋转翻转、倍速、水印、媒体信息和字幕。10 项音频工具包括转格式、剪切、合并、压缩、音量、响度标准化、淡入淡出、倍速、标签及封面、静音片段处理。
+- 添加文件后，左上方下拉菜单可切换工具并保留列表。切换会重置导出参数。单击列表选中预览对象，开始处理会处理整个列表，合并按列表顺序执行。可重复添加同一文件。默认输出到首个输入文件旁的 FengBox 文件夹，不覆盖原件。
+- 剪切时可在预览区域横向拖选、拖动时间轴再点设为起点和终点，或手动输入秒数、时:分:秒。终点 0 表示文件末尾。设置作用于整批文件。系统自带播放器用于试听，预览显示原文件，不模拟导出效果；格式支持取决于 Windows 解码环境。长录音波形需要时间生成。
+- 默认选第一条主视频或音频轨道，输出音频一般为双声道。常规视频操作重新编码到 H.264 MP4，转换也支持 MOV、MKV、WebM、AVI。可检测 NVIDIA NVENC，默认 CPU。目标大小是估算值，硬件编码和质量设置可能影响体积。合并视频统一画面大小和 30 fps。GIF 转换建议使用短片段。软字幕支持从文本字幕轨导出 SRT 或外挂 SRT / ASS / SSA 写入 MKV 并设置偏移；不对图像字幕做 OCR。
+- 音频输出支持 MP3、WAV、FLAC、AAC、M4A、OGG。高码率和低采样率的某些组合可能不兼容。倍速保持音调，响度使用单遍 loudnorm。静音处理用阈值缩短间隔，不能区分轻声讲话和背景噪声。标签编辑输出 MP3，可附加新封面。请保留原件并试听成品。
+- 仅处理你有权使用的可信本地文件。当前版本无在线下载、上传或云转码功能。任务中心可以取消处理，已经完成的输出将保留。FFmpeg 的诊断有时是英文。
+
+### 完整版构建与来源
+
+使用 PowerShell 7，先 dotnet restore，执行 ./package.ps1 -Output <新的输出目录> -Wix <wix.exe 路径> -MediaKit <解压后的 ffmpeg-9.1-essentials_build 根目录>。不提供 MediaKit 时只构建轻量版。
+Full 使用独立进程调用未经修改的 Gyan FFmpeg 9.1 essentials Windows x64 发行版。FFmpeg 和 ffprobe 适用 GPL v3。Full 内含 notices/FFmpeg-GPLv3.txt、notices/FFmpeg-build.txt 与构建参数。
+发行站 https://www.gyan.dev/ffmpeg/builds/ ，源码 https://github.com/FFmpeg/FFmpeg/commit/74e4393595 ，发行压缩包 SHA-256 为 b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd。公开分发前需另行准备对应完整源码及依赖与构建脚本。

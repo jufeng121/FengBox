@@ -21,7 +21,7 @@ partial class Box
             Ok(JsonSerializer.Deserialize<Settings>(File.ReadAllText(Config)).DisplayName == "", "reset greeting");
             var icon = Art(true); icon.Width = icon.Height = 128; var data = Png(Render(icon, 128, 128));
             using (var w = new BinaryWriter(File.Create("box.ico"))) { w.Write(new byte[] { 0, 0, 1, 0, 1, 0, 128, 128, 0, 0, 1, 0, 32, 0 }); w.Write(data.Length); w.Write(22); w.Write(data); }
-            Ok(Names.Length == 36 && Aliases.Length == 36, "catalog");
+            Ok(Names.Length == 61 && Aliases.Length == 61 && Symbols.Length == 61, "catalog");
             Ok(Decode(QR("枫工具箱 123")) == "枫工具箱 123", "QR");
             var f = Path.Combine(dir, "Feng.png"); File.WriteAllBytes(f, data);
             for (int i = 0; i < 5; i++) { using var m = ReadImage(f); var a = ConvertPic(m, new(i, 85, 64, 0, 0, true, true)); string path = Path.Combine(dir, "test." + fmts[i]); File.WriteAllBytes(path, a); using var n = ReadImage(path); Ok(n.Width == 64, "convert " + fmts[i]); }
@@ -29,7 +29,7 @@ partial class Box
             SplitMerge(f, 200, default); SplitMerge(f + ".parts", 200, default); Ok(Hash(f) == Hash(Path.Combine(dir, "Feng (1).png")), "parts");
             string pdf = Path.Combine(dir, "a.pdf"); using (var doc = new PdfSharp.Pdf.PdfDocument()) { doc.AddPage(); doc.AddPage(); doc.Save(pdf); }
             DoPdf([pdf, pdf], dir, 0, default); DoPdf([Path.Combine(dir, "合并.pdf")], dir, 1, default); Ok(Directory.GetFiles(dir, "合并_*.pdf").Length == 4, "pdf");
-            for (int i = -6; i < 36; i++) { Go(i); root.UpdateLayout(); if (i == 0 || i == 8 || i == 25) Snap("tool" + i); await Task.Delay(12); }
+            for (int i = -6; i < Names.Length; i++) { Go(i); root.UpdateLayout(); if (i == 0 || i == 8 || i == 25) Snap("tool" + i); await Task.Delay(12); }
             var art = Art(); art.Width = 960; art.Height = 570; var sample = Path.Combine(dir, "sample.png"); File.WriteAllBytes(sample, Png(Render(art, 960, 570))); for (int i = 8; i <= 16; i++) { Go(i, [sample]); await Task.Delay(680); if (i == 8) Snap("image"); }
             Ok(!File.ReadAllText("tests.txt").Contains("失败"), "image previews");
             IEnumerable<T> Find<T>(DependencyObject parent) where T : DependencyObject { for (int j = 0; j < VisualTreeHelper.GetChildrenCount(parent); j++) { var child = VisualTreeHelper.GetChild(parent, j); if (child is T hit) yield return hit; foreach (var n in Find<T>(child)) yield return n; } }
@@ -51,6 +51,19 @@ partial class Box
             }
             Go(8, [f]); Click("批量导出 (1)"); await Wait(); Ok(File.Exists(Path.Combine(dir, "FengBox", "Feng.jpg")), "export");
             Go(-1); search.Text = "tpys"; root.UpdateLayout(); Ok(Find<Button>(root).Any(x => x.ToolTip as string == "图片压缩"), "search");
+            Go(117); Snap("center");
+            if (MediaReady)
+            {
+                await TestMedia(dir, Ok, Snap);
+                var movie = Path.Combine(dir, "片段 A 01.mp4");
+                Go(36, [movie, movie]); Click("开始处理");
+                for (int j = 0; j < 250 && busy; j++) await Task.Delay(60);
+                Ok(!busy && errors.Count == 0 && Directory.GetFiles(Path.Combine(dir, "FengBox"), "*.mp3").Length == 2, "batch and unique names");
+                Go(37, [movie]); Click("开始处理"); cancel.Cancel();
+                for (int j = 0; j < 150 && busy; j++) await Task.Delay(40);
+                Ok(!busy && status.Contains("已取消") && !Directory.GetFiles(Path.Combine(dir, "FengBox"), ".fb-*").Any(), "cancel");
+            }
+            else Ok(Find<TextBlock>(root).Any(x => x.Text.Contains("当前为轻量版")), "Lite");
             Ok(true, "views"); Application.Current.Shutdown(0);
         }
         catch (Exception e) { File.WriteAllText("failure.txt", e.ToString()); Application.Current.Shutdown(1); }

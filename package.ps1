@@ -1,4 +1,4 @@
-param([string]$Output="$PSScriptRoot\dist",[string]$Wix="wix")
+param([string]$Output="$PSScriptRoot\dist",[string]$Wix="wix",[string]$MediaKit="")
 $ErrorActionPreference="Stop"
 Set-Location $PSScriptRoot
 $dest=Join-Path $Output 'FengBox'
@@ -7,10 +7,18 @@ dotnet publish FengBox.csproj -c Release --no-restore --no-self-contained -o $de
 if ($LASTEXITCODE){throw 'Publish failed'}
 Copy-Item notices $dest -Recurse -Force
 Copy-Item README.md $dest -Force
-Compress-Archive -LiteralPath $dest -DestinationPath "$Output\FengBox-Portable.zip" -Force
+if(Test-Path "$dest\ffmpeg.exe"){throw 'Use a fresh output directory, do not mix editions'}
+Compress-Archive -LiteralPath $dest -DestinationPath "$Output\FengBox-Lite.zip" -Force
+if(!$MediaKit){return}
+foreach($name in "ffmpeg","ffprobe"){
+  Copy-Item -LiteralPath "$MediaKit\bin\$name.exe" -Destination $dest
+}
+Copy-Item -LiteralPath "$MediaKit\LICENSE" -Destination "$dest\notices\FFmpeg-GPLv3.txt"
+Copy-Item -LiteralPath "$MediaKit\README.txt" -Destination "$dest\notices\FFmpeg-build.txt"
+Compress-Archive -LiteralPath $dest -DestinationPath "$Output\FengBox-Full.zip" -Force
 $xml=@"
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-<Package Name="FengBox" Manufacturer="Feng" Version="1.0.1" UpgradeCode="CD32AB3D-CA21-4238-A8AA-DC29517ABD36" Scope="perUser">
+<Package Name="FengBox" Manufacturer="Feng" Version="1.1.0" UpgradeCode="CD32AB3D-CA21-4238-A8AA-DC29517ABD36" Scope="perUser">
 <MajorUpgrade DowngradeErrorMessage="Please uninstall the newer version of FengBox first."/>
 <MediaTemplate EmbedCab="yes"/>
 <StandardDirectory Id="LocalAppDataFolder"><Directory Id="ProgramsDir" Name="Programs"><Directory Id="INSTALLFOLDER" Name="FengBox"><Directory Id="NOTICES" Name="notices"/></Directory></Directory></StandardDirectory>
@@ -28,6 +36,6 @@ foreach($f in (Get-ChildItem $dest -File -Recurse)){
 }
 $xml+='</Feature></Package></Wix>'
 $xml|Set-Content obj\app.wxs -Encoding utf8
-& $Wix build obj\app.wxs -arch x64 -o "$Output\FengBox-Setup.msi" -pdbtype none
+& $Wix build obj\app.wxs -arch x64 -o "$Output\FengBox-Full-Setup.msi" -pdbtype none
 if($LASTEXITCODE){throw 'MSI build failed'}
 

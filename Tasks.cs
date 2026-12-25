@@ -129,7 +129,7 @@ partial class Box
                 if (id == -6) cfg.DisplayName = nickname.Text.Trim();
                 cfg.Key = hot.SelectedIndex; cfg.History = keep.IsChecked == true; if (!cfg.History) { cfg.Recent.Clear(); cfg.Log.Clear(); cfg.Undo.Clear(); }
                 Persist(); Tell("设置已保存"); if (!test) Register();
-            }, true).Gap(0, 18)))), Note("FengBox  1.0.1     ·     云雾蓝浅色     ·     本地离线处理"));
+            }, true).Gap(0, 18)))), Note("FengBox  1.1.0     ·     云雾蓝浅色     ·     本地离线处理"));
         }
     }
     bool Confirm(string msg) => MessageBox.Show(this, msg, "FengBox", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
