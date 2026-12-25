@@ -1,5 +1,17 @@
 # FengBox 枫工具箱 1.1.0
 
+**© 2026 [jufeng121](https://github.com/jufeng121) · [Personal NC-SA 1.0](LICENSE) · 未经书面许可禁止商用**
+
+原创部分可免费用于非商业用途，允许学习、修改和免费分享。分发改版须保留署名、标明修改、公开完整对应源码并沿用相同许可。商业授权可通过本仓库联系作者。
+
+Non-commercial use only. Credit the author, identify changes and publish corresponding source under the same terms when sharing modifications.
+
+PDFsharp 6.2.4 与所用 Microsoft NuGet 库适用 MIT。Magick.NET、DiffPlex、ZXing.Net 适用 Apache-2.0。ImageMagick 及其他声明见 notices/。轻量版不含 FFmpeg，另行取得的 FFmpeg 按其构建许可使用。
+
+## [下载发行版](https://github.com/jufeng121/FengBox/releases/latest)
+
+选择 **FengBox-Lite.zip**。本次仅提供 Windows x64 轻量便携版。安装 .NET 8 Desktop Runtime x64，完整解压后运行 FengBox.exe。包内不含 FFmpeg 和 ffprobe。
+
 适用 Windows x64 和 .NET 8 Desktop Runtime x64。启动便携目录中的 FengBox.exe，或运行安装包后从开始菜单启动。便携版请保留目录内的 DLL。两种版本都将设置保存在 %LOCALAPPDATA%\FengBox，卸载或删除程序不会清除设置。软件未签名。
 
 ## 开始使用
