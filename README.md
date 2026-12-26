@@ -1,18 +1,20 @@
-# FengBox 枫工具箱 1.1.0
+# FengBox · 枫工具箱
 
-**© 2026 [jufeng121](https://github.com/jufeng121) · [Personal NC-SA 1.0](LICENSE) · 未经书面许可禁止商用**
+[YizFFeng](https://github.com/YizFFeng)　/　[实用工具](https://github.com/YizFFeng#实用工具) · [仅限非商业使用](LICENSE)
 
-原创部分可免费用于非商业用途，允许学习、修改和免费分享。分发改版须保留署名、标明修改、公开完整对应源码并沿用相同许可。商业授权可通过本仓库联系作者。
+拖入一批照片就能压缩、改名或转换格式。工具箱共收录 61 项工具，轻量版可直接使用其中 36 项，另有 25 项音视频工具需要 FFmpeg 和 ffprobe。
 
-Non-commercial use only. Credit the author, identify changes and publish corresponding source under the same terms when sharing modifications.
+[下载 Windows x64 轻量版](https://github.com/YizFFeng/FengBox/releases/latest) · [工具清单](#工具) · [源码构建](#源码构建)
 
-PDFsharp 6.2.4 与所用 Microsoft NuGet 库适用 MIT。Magick.NET、DiffPlex、ZXing.Net 适用 Apache-2.0。ImageMagick 及其他声明见 notices/。轻量版不含 FFmpeg，另行取得的 FFmpeg 按其构建许可使用。
+![枫工具箱首页，左侧按用途分类，右侧可拖放文件和打开常用工具](docs/preview.png)
 
-## [下载发行版](https://github.com/jufeng121/FengBox/releases/latest)
+## 安装与运行
 
-选择 **FengBox-Lite.zip**。本次仅提供 Windows x64 轻量便携版。安装 .NET 8 Desktop Runtime x64，完整解压后运行 FengBox.exe。包内不含 FFmpeg 和 ffprobe。
+1. 安装 .NET 8 Desktop Runtime x64，下载 `FengBox-Lite.zip`，完整解压到新目录。
+2. 保留目录内的 DLL，双击 `FengBox.exe`。v1.1.0 公开发行版仅提供便携包，程序未签名。
+3. 需要音视频功能时，将自行取得的 `ffmpeg.exe` 和 `ffprobe.exe` 放在主程序旁。
 
-适用 Windows x64 和 .NET 8 Desktop Runtime x64。启动便携目录中的 FengBox.exe，或运行安装包后从开始菜单启动。便携版请保留目录内的 DLL。两种版本都将设置保存在 %LOCALAPPDATA%\FengBox，卸载或删除程序不会清除设置。软件未签名。
+设置保存在 `%LOCALAPPDATA%\FengBox`，删除便携目录不会清除设置。
 
 ## 开始使用
 
@@ -36,9 +38,8 @@ PDFsharp 6.2.4 与所用 Microsoft NuGet 库适用 MIT。Magick.NET、DiffPlex�
 
 使用 Windows x64、.NET 8 SDK，在项目目录运行 dotnet restore 和 dotnet build -c Release。使用 --test 参数运行自动测试时请从隔离的可写工作目录启动，测试会在当前目录生成界面截图、图标、日志及 sandbox 子目录。打包使用 PowerShell 7 和 WiX 4，执行 package.ps1。第三方组件为 Magick.NET、DiffPlex、ZXing.Net（Apache 2.0），ImageMagick、PDFsharp 和 Microsoft 运行库组件。许可文件见 notices。
 
-## 1.1 音视频中心
+## 音视频中心
 
-- Full 完整版内置 FFmpeg 和 ffprobe，无需额外安装编解码软件即可导出。Lite 轻量版保留 36 个原有功能，可通过同目录放置这两个组件启用音视频处理。两个版本共用设置，建议分别解压至新目录，避免旧版组件混入。
 - 15 项视频工具包括提取音频、格式转换、压缩、剪切、合并、视频转 GIF、GIF 转 MP4、移除音轨、替换音轨、截图、旋转翻转、倍速、水印、媒体信息和字幕。10 项音频工具包括转格式、剪切、合并、压缩、音量、响度标准化、淡入淡出、倍速、标签及封面、静音片段处理。
 - 添加文件后，左上方下拉菜单可切换工具并保留列表。切换会重置导出参数。单击列表选中预览对象，开始处理会处理整个列表，合并按列表顺序执行。可重复添加同一文件。默认输出到首个输入文件旁的 FengBox 文件夹，不覆盖原件。
 - 剪切时可在预览区域横向拖选、拖动时间轴再点设为起点和终点，或手动输入秒数、时:分:秒。终点 0 表示文件末尾。设置作用于整批文件。系统自带播放器用于试听，预览显示原文件，不模拟导出效果；格式支持取决于 Windows 解码环境。长录音波形需要时间生成。
@@ -46,8 +47,18 @@ PDFsharp 6.2.4 与所用 Microsoft NuGet 库适用 MIT。Magick.NET、DiffPlex�
 - 音频输出支持 MP3、WAV、FLAC、AAC、M4A、OGG。高码率和低采样率的某些组合可能不兼容。倍速保持音调，响度使用单遍 loudnorm。静音处理用阈值缩短间隔，不能区分轻声讲话和背景噪声。标签编辑输出 MP3，可附加新封面。请保留原件并试听成品。
 - 仅处理你有权使用的可信本地文件。当前版本无在线下载、上传或云转码功能。任务中心可以取消处理，已经完成的输出将保留。FFmpeg 的诊断有时是英文。
 
-### 完整版构建与来源
+### 自行构建完整版与组件来源
 
-使用 PowerShell 7，先 dotnet restore，执行 ./package.ps1 -Output <新的输出目录> -Wix <wix.exe 路径> -MediaKit <解压后的 ffmpeg-9.1-essentials_build 根目录>。不提供 MediaKit 时只构建轻量版。
+使用 PowerShell 7，先 dotnet restore，执行 `./package.ps1 -Output <新的输出目录> -Wix <wix.exe 路径> -MediaKit <解压后的 ffmpeg-9.1-essentials_build 根目录>`。不提供 MediaKit 时只构建轻量版。
 Full 使用独立进程调用未经修改的 Gyan FFmpeg 9.1 essentials Windows x64 发行版。FFmpeg 和 ffprobe 适用 GPL v3。Full 内含 notices/FFmpeg-GPLv3.txt、notices/FFmpeg-build.txt 与构建参数。
 发行站 https://www.gyan.dev/ffmpeg/builds/ ，源码 https://github.com/FFmpeg/FFmpeg/commit/74e4393595 ，发行压缩包 SHA-256 为 b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd。公开分发前需另行准备对应完整源码及依赖与构建脚本。
+
+## 许可与第三方组件
+
+**© 2026 [jufeng121](https://github.com/YizFFeng) · [Personal NC-SA 1.0](LICENSE) · 未经书面许可禁止商用**
+
+原创部分可免费用于非商业用途，允许学习、修改和免费分享。分发改版须保留署名、标明修改、公开完整对应源码并沿用相同许可。商业授权可通过本仓库联系作者。
+
+Non-commercial use only. Credit the author, identify changes and publish corresponding source under the same terms when sharing modifications.
+
+PDFsharp 6.2.4 与所用 Microsoft NuGet 库适用 MIT。Magick.NET、DiffPlex、ZXing.Net 适用 Apache-2.0。ImageMagick 及其他声明见 notices/。轻量版不含 FFmpeg，另行取得的 FFmpeg 按其构建许可使用。
